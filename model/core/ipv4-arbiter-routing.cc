@@ -48,7 +48,9 @@ namespace ns3 {
         return tid;
     }
 
-    Ipv4ArbiterRouting::Ipv4ArbiterRouting() : m_ipv4(0) {
+    Ipv4ArbiterRouting::Ipv4ArbiterRouting()
+            : m_ipv4(0),
+              m_forwardingDelay(Seconds(0)) {
         NS_LOG_FUNCTION(this);
     }
 
@@ -205,7 +207,14 @@ namespace ns3 {
 
             // Lookup succeeded in producing a route
             // So we perform the unicast callback to forward there
-            ucb(route, p, ipHeader);
+            if (m_forwardingDelay > Seconds(0)) {
+                Simulator::Schedule(
+                        m_forwardingDelay,
+                        &Ipv4ArbiterRouting::ForwardAfterDelay,
+                        ucb, route, p, ipHeader);
+            } else {
+                ucb(route, p, ipHeader);
+            }
             return true;
 
         }
@@ -277,6 +286,24 @@ namespace ns3 {
             }
         }
         m_nodeId = m_ipv4->GetObject<Node>()->GetId();
+    }
+
+    void
+    Ipv4ArbiterRouting::SetForwardingDelay(Time delay) {
+        if (delay < Seconds(0)) {
+            throw std::invalid_argument(
+                    "Forwarding delay must not be negative");
+        }
+        m_forwardingDelay = delay;
+    }
+
+    void
+    Ipv4ArbiterRouting::ForwardAfterDelay(
+            UnicastForwardCallback callback,
+            Ptr<Ipv4Route> route,
+            Ptr<const Packet> packet,
+            Ipv4Header header) {
+        callback(route, packet, header);
     }
 
     void 

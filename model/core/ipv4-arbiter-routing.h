@@ -99,8 +99,14 @@ public:
   virtual void SetIpv4 (Ptr<Ipv4> ipv4);
   void SetArbiter (Ptr<Arbiter> arbiter);
   Ptr<Arbiter> GetArbiter ();
+  void SetForwardingDelay (Time delay);
 
 private:
+    static void ForwardAfterDelay(
+            UnicastForwardCallback callback,
+            Ptr<Ipv4Route> route,
+            Ptr<const Packet> packet,
+            Ipv4Header header);
     Ptr<Ipv4> m_ipv4;
     Ptr<Ipv4Route> LookupArbiter (const Ipv4Address& dest, const Ipv4Header &header, Ptr<const Packet> p, Ptr<NetDevice> oif = 0);
     Ptr<Arbiter> m_arbiter = 0;
@@ -108,6 +114,7 @@ private:
     Ipv4Mask loopbackMask = Ipv4Mask("255.0.0.0");
     Ipv4Address loopbackIp = Ipv4Address("127.0.0.1");
     uint32_t m_nodeId;
+    Time m_forwardingDelay;
 
 };
 
